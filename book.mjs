@@ -157,6 +157,8 @@ function lockBook() {
   $('chapter').replaceChildren();
   $('search').value = '';
   $('phrase').value = '';
+  $('bookmark-link').value = '';
+  $('paste-bookmark').open = false;
   $('status').textContent = '';
   $('matches').textContent = '';
   $('bookmark-status').textContent = '';
@@ -183,7 +185,7 @@ async function unlock(access) {
       if (!response.ok) throw new Error('No snapshot');
       payload = await response.json();
     } catch {
-      $('status').textContent = 'The encrypted cookbook could not be loaded. Check your connection and try again.';
+      if (revision === lockRevision) $('status').textContent = 'The encrypted cookbook could not be loaded. Check your connection and try again.';
       return;
     }
     const {book,key} = await openBook(payload,access);
@@ -194,7 +196,7 @@ async function unlock(access) {
   } catch (error) {
     if (revision !== lockRevision) return;
     $('status').textContent = access.key !== undefined
-      ? 'This private bookmark could not unlock the book. Enter your passphrase to make a new bookmark.'
+      ? 'This private bookmark could not unlock the book. Check that you copied the full private link.'
       : error.name === 'OperationError'
       ? 'Couldn’t open the cookbook. Check the passphrase and try again.'
       : 'This cookbook file could not be opened. Check for an updated link.';
@@ -211,9 +213,53 @@ $('unlock').addEventListener('submit',event => {
   event.preventDefault();
   void unlock({phrase:$('phrase').value});
 });
+const publicLink = new URL('./',location.href);
+async function useBookmark(value) {
+  let link;
+  try { link = new URL(value.trim()); } catch {
+    $('status').textContent = 'Paste the full private bookmark link.';
+    return;
+  }
+  if (link.origin !== publicLink.origin || link.username || link.password ||
+      ![publicLink.pathname,`${publicLink.pathname}index.html`].includes(link.pathname) ||
+      !/^#key=[A-Za-z0-9_-]{43}$/.test(link.hash)) {
+    $('status').textContent = 'This isn’t a private bookmark for this cookbook.';
+    return;
+  }
+  await unlock({key:link.hash.slice(5)});
+}
+$('use-copied-bookmark').addEventListener('click',async () => {
+  const revision = lockRevision;
+  let value;
+  try { value = await navigator.clipboard.readText(); } catch {
+    if (revision !== lockRevision || $('cover').hidden) return;
+    $('paste-bookmark').open = true;
+    $('bookmark-link').focus();
+    $('status').textContent = 'Clipboard access was blocked. Paste the private link in the box.';
+    return;
+  }
+  if (revision === lockRevision && !$('cover').hidden) await useBookmark(value);
+});
+$('open-bookmark').addEventListener('submit',event => {
+  event.preventDefault();
+  const field = $('bookmark-link'), value = field.value;
+  field.value = '';
+  void useBookmark(value);
+});
+$('share').addEventListener('click',async () => {
+  const status = $('share-status');
+  try {
+    await navigator.clipboard.writeText(publicLink.href);
+    status.textContent = 'Public link copied. It does not unlock the cookbook.';
+  } catch {
+    const link = element('a','Public cookbook link');
+    link.href = publicLink.href;
+    status.replaceChildren('Could not copy. Copy this link manually: ',link);
+  }
+});
 $('bookmark').addEventListener('click',async () => {
   if (!currentKey) return;
-  const revision = lockRevision, url = new URL(location.pathname,location.origin);
+  const revision = lockRevision, url = new URL(publicLink);
   url.hash = `key=${currentKey}`;
   try {
     await navigator.clipboard.writeText(url.href);
@@ -232,8 +278,11 @@ $('surprise').addEventListener('click',() => {
   }
 });
 window.addEventListener('pagehide',lockBook);
-if (location.hash.startsWith('#key=')) {
+function openBookmarkFragment() {
+  if (!location.hash.startsWith('#key=')) return;
   const key = location.hash.slice(5);
   history.replaceState(null,'',location.pathname);
   void unlock({key});
 }
+window.addEventListener('hashchange',openBookmarkFragment);
+openBookmarkFragment();

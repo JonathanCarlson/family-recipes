@@ -4,9 +4,12 @@
 body{margin:0;min-height:100vh;min-height:100svh;display:flex;flex-direction:column}
 main,.mast,footer{width:min(100% - 2.5rem,71rem);margin-inline:auto}
 main{flex:1}
-.mast{display:flex;align-items:center;gap:.7rem;min-height:5rem;font:700 1.15rem var(--serif)}
-.mast button{margin-left:auto}
-.mark{display:grid;place-items:center;background:var(--spine);color:var(--tab);width:2rem;height:2rem;border-radius:50%;font:1.15rem system-ui}
+.mast{display:flex;align-items:center;flex-wrap:wrap;gap:.4rem .7rem;min-height:5rem;padding-block:.5rem;font:700 1.15rem var(--serif)}
+.mast-actions{margin-left:auto;display:flex;gap:.4rem;font:600 .88rem system-ui}
+.mast-actions .quiet{padding-inline:.6rem;white-space:nowrap}
+#share-status{flex-basis:100%;margin:0;text-align:right;font:500 .85rem/1.4 system-ui;color:var(--muted)}
+#share-status:empty{display:none}
+.mark{display:grid;place-items:center;flex:none;background:var(--spine);color:var(--tab);width:2rem;height:2rem;border-radius:50%;font:1.15rem system-ui}
 footer{padding:1.5rem 0;color:var(--muted);font-size:.875rem}
 footer span{padding:0 .4rem}
 h1,h2,h3,p{margin:0} h1,h2,h3{font-family:var(--serif);font-weight:700;letter-spacing:-.03em}
@@ -34,6 +37,10 @@ input::placeholder{color:var(--muted)}
 .primary span{padding-left:.6rem}
 .quiet{background:transparent;border-color:#9381aa}.quiet:hover{background:#e8dff4}
 .facing .primary{margin-top:.8rem;width:100%}#status{margin:1rem 0 0;color:#733144;min-height:1.6em}
+#paste-bookmark{margin:.65rem 0 1rem;padding-bottom:.8rem;border-bottom:1px solid var(--rule)}
+#paste-bookmark summary{cursor:pointer;padding:.45rem 0;font-size:.88rem;color:var(--muted)}
+#open-bookmark{padding-top:.45rem}
+#open-bookmark button{margin-top:.55rem}
 .catalog-head{background:var(--spine);color:var(--paper);display:flex;gap:1rem;align-items:end;justify-content:space-between;padding:clamp(1.3rem,4vw,3rem);border-radius:14px 14px 0 0}
 .catalog-head h1,.recipe-page h1{font-size:clamp(2.4rem,5vw,4.4rem);line-height:1}
 .catalog-head p{color:#efe4ff;margin-top:.7rem}

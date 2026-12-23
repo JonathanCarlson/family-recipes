@@ -18,13 +18,29 @@ FORM: Two-page book opens into a chapter rail and index; the phone folds it into
   <script type="module" src="book.mjs"></script>
 </head>
 <body>
-  <header class="mast"><span class="mark" aria-hidden="true">✳</span> <span>Family Recipes</span><button id="lock" type="button" class="quiet" hidden>Lock book</button></header>
+  <header class="mast">
+    <span class="mark" aria-hidden="true">✳</span><span>Family Recipes</span>
+    <div class="mast-actions">
+      <button id="share" type="button" class="quiet" title="Copy the public link without the unlock key">Share</button>
+      <button id="lock" type="button" class="quiet" hidden>Lock book</button>
+    </div>
+    <p id="share-status" role="status"></p>
+  </header>
   <main>
     <section id="cover" class="spread">
       <div class="binding"><span class="edition">THE KITCHEN COPY</span><h1>Family<br>Recipes</h1><p>A place for the dishes we come back to.</p><div class="rule" aria-hidden="true">✳</div></div>
       <div class="facing">
         <h2>Open the cookbook</h2>
-        <p>Enter the family passphrase to browse the recipes. The book unlocks on this device.</p>
+        <p>Use your private bookmark or enter a cookbook passphrase. The book unlocks on this device.</p>
+        <button id="use-copied-bookmark" type="button" class="quiet">Use copied bookmark</button>
+        <details id="paste-bookmark">
+          <summary>Paste your private bookmark manually</summary>
+          <form id="open-bookmark" autocomplete="off">
+            <label for="bookmark-link">Private bookmark link</label>
+            <input id="bookmark-link" type="password" maxlength="512" autocapitalize="off" spellcheck="false" required>
+            <button type="submit" class="quiet">Open bookmark</button>
+          </form>
+        </details>
         <form id="unlock" autocomplete="off">
           <label for="phrase">Cookbook passphrase</label>
           <input id="phrase" type="password" required autocomplete="off" maxlength="1024" autocapitalize="off" spellcheck="false">
