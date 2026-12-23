@@ -43,6 +43,7 @@ function loadIndex(recipes) {
     $('tabs').append(tab);
   }
   show('library');
+  $('bookmark').hidden = false;
   $('lock').hidden = false;
   renderIndex();
   focusTop($('index-title'));
@@ -162,6 +163,7 @@ function lockBook() {
   $('status').textContent = '';
   $('matches').textContent = '';
   $('bookmark-status').textContent = '';
+  $('bookmark').hidden = true;
   $('lock').hidden = true;
   show('cover');
 }
@@ -246,24 +248,13 @@ $('open-bookmark').addEventListener('submit',event => {
   field.value = '';
   void useBookmark(value);
 });
-$('share').addEventListener('click',async () => {
-  const status = $('share-status');
-  try {
-    await navigator.clipboard.writeText(publicLink.href);
-    status.textContent = 'Public link copied. It does not unlock the cookbook.';
-  } catch {
-    const link = element('a','Public cookbook link');
-    link.href = publicLink.href;
-    status.replaceChildren('Could not copy. Copy this link manually: ',link);
-  }
-});
 $('bookmark').addEventListener('click',async () => {
   if (!currentKey) return;
   const revision = lockRevision, url = new URL(publicLink);
   url.hash = `key=${currentKey}`;
   try {
     await navigator.clipboard.writeText(url.href);
-    if (revision === lockRevision) $('bookmark-status').textContent = 'Copied. Save it privately: anyone with this bookmark can unlock the cookbook.';
+    if (revision === lockRevision) $('bookmark-status').textContent = 'Unlock link copied. Paste it into your bookmark’s URL field. Anyone with the link can open the cookbook.';
   } catch {
     if (revision === lockRevision) $('bookmark-status').textContent = 'Clipboard access was blocked. Allow it in your browser and try again.';
   }

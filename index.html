@@ -14,24 +14,24 @@ FORM: Two-page book opens into a chapter rail and index; the phone folds it into
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <title>Family Recipes</title>
-  <link rel="stylesheet" href="book.css">
-  <script type="module" src="book.mjs"></script>
+  <link rel="stylesheet" href="book.css?v=unlock-link">
+  <script type="module" src="book.mjs?v=unlock-link"></script>
 </head>
 <body>
   <header class="mast">
     <span class="mark" aria-hidden="true">✳</span><span>Family Recipes</span>
     <div class="mast-actions">
-      <button id="share" type="button" class="quiet" title="Copy the public link without the unlock key">Share</button>
+      <button id="bookmark" type="button" class="quiet" hidden>Copy unlock link</button>
       <button id="lock" type="button" class="quiet" hidden>Lock book</button>
     </div>
-    <p id="share-status" role="status"></p>
+    <p id="bookmark-status" role="status"></p>
   </header>
   <main>
     <section id="cover" class="spread">
       <div class="binding"><span class="edition">THE KITCHEN COPY</span><h1>Family<br>Recipes</h1><p>A place for the dishes we come back to.</p><div class="rule" aria-hidden="true">✳</div></div>
       <div class="facing">
         <h2>Open the cookbook</h2>
-        <p>Use your private bookmark or enter a cookbook passphrase. The book unlocks on this device.</p>
+        <p>Your private unlock link opens the cookbook without a passphrase.</p>
         <button id="use-copied-bookmark" type="button" class="quiet">Use copied bookmark</button>
         <details id="paste-bookmark">
           <summary>Paste your private bookmark manually</summary>
@@ -55,8 +55,6 @@ FORM: Two-page book opens into a chapter rail and index; the phone folds it into
         <div><h1 tabindex="-1" id="index-title">Recipe index</h1><p>Find a dish by name, ingredient, or chapter.</p></div>
         <div class="catalog-actions">
           <button id="surprise" class="primary" type="button">Pick a recipe for me <span aria-hidden="true">↗</span></button>
-          <button id="bookmark" class="quiet" type="button">Copy private bookmark</button>
-          <p id="bookmark-status" role="status"></p>
         </div>
       </div>
       <div class="catalog">
