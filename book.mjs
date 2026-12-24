@@ -1,4 +1,4 @@
-import {openBook} from './seal.mjs?v=remember';
+import {openBook} from './seal.mjs?v=share';
 
 const $ = id => document.getElementById(id);
 function element(tag, label, cls) {
@@ -277,8 +277,13 @@ function openRecipe(recipe, opts = {}) {
   show('reading');
   focusTop(title);
 }
+// Keep the unlock key in the address bar, so saving the page as a favourite opens it directly.
+function showKeyInAddress(key) {
+  if (location.hash !== `#key=${key}`) history.replaceState(null,'',`${location.pathname}#key=${key}`);
+}
 function lockBook() {
   lockRevision++;
+  if (location.hash) history.replaceState(null,'',location.pathname);
   currentKey = '';
   makesMemory = new Map();
   entries = []; matches = []; selected = ''; recipeButton = null;
@@ -324,6 +329,7 @@ async function unlock(access) {
     if (revision !== lockRevision) return;
     currentKey = key;
     remember(key);
+    showKeyInAddress(key);
     $('status').textContent = '';
     loadIndex(book.recipes);
   } catch (error) {
@@ -388,11 +394,15 @@ $('bookmark').addEventListener('click',async () => {
   if (!currentKey) return;
   const revision = lockRevision, url = new URL(publicLink);
   url.hash = `key=${currentKey}`;
+  if (navigator.share) {
+    try { await navigator.share({title:'Family Recipes', url:url.href}); return; }
+    catch (error) { if (error?.name === 'AbortError') return; }
+  }
   try {
     await navigator.clipboard.writeText(url.href);
-    if (revision === lockRevision) $('bookmark-status').textContent = 'Unlock link copied. Paste it into your bookmark’s URL field. Anyone with the link can open the cookbook.';
+    if (revision === lockRevision) $('bookmark-status').textContent = 'Link copied. It opens the cookbook straight away, so share it only with family.';
   } catch {
-    if (revision === lockRevision) $('bookmark-status').textContent = 'Clipboard access was blocked. Allow it in your browser and try again.';
+    if (revision === lockRevision) $('bookmark-status').textContent = 'Couldn’t copy. Copy the address from the address bar instead; it already includes the unlock key.';
   }
 });
 $('lock').addEventListener('click',() => {forget(); lockBook(); $('phrase').focus();});
@@ -407,7 +417,7 @@ $('surprise').addEventListener('click',() => {
 function openBookmarkFragment() {
   if (!location.hash.startsWith('#key=')) return;
   const key = location.hash.slice(5);
-  history.replaceState(null,'',location.pathname);
+  if (key === currentKey) return;
   void unlock({key});
 }
 window.addEventListener('hashchange',openBookmarkFragment);

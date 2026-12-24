@@ -14,15 +14,15 @@ FORM: Two-page book opens into a chapter rail and index; the phone folds it into
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <title>Family Recipes</title>
-  <link rel="stylesheet" href="book.css?v=remember">
-  <script src="core.js?v=remember"></script>
-  <script type="module" src="book.mjs?v=remember"></script>
+  <link rel="stylesheet" href="book.css?v=share">
+  <script src="core.js?v=share"></script>
+  <script type="module" src="book.mjs?v=share"></script>
 </head>
 <body>
   <header class="mast">
     <span class="mark" aria-hidden="true">✳</span><span>Family Recipes</span>
     <div class="mast-actions">
-      <button id="bookmark" type="button" class="quiet" hidden>Copy unlock link</button>
+      <button id="bookmark" type="button" class="quiet" title="Share a link that opens the cookbook without the passphrase" hidden>Share</button>
       <button id="lock" type="button" class="quiet" title="Locks the cookbook and forgets the unlock on this device" hidden>Lock book</button>
     </div>
     <p id="bookmark-status" role="status"></p>
@@ -32,7 +32,7 @@ FORM: Two-page book opens into a chapter rail and index; the phone folds it into
       <div class="binding"><span class="edition">THE KITCHEN COPY</span><h1>Family<br>Recipes</h1><p>A place for the dishes we come back to.</p><div class="rule" aria-hidden="true">✳</div></div>
       <div class="facing">
         <h2>Open the cookbook</h2>
-        <p>Your private unlock link opens the cookbook without a passphrase.</p>
+        <p>Your family link opens the cookbook without a passphrase. Once open, save the page as a favourite.</p>
         <button id="use-copied-bookmark" type="button" class="quiet">Use copied bookmark</button>
         <details id="paste-bookmark">
           <summary>Paste your private bookmark manually</summary>
