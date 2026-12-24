@@ -11,18 +11,28 @@ export function projectBook(source) {
     throw new Error('Choose a cookbook JSON export with at least one recipe.');
   }
   const string = value => typeof value === 'string' ? value : '';
-  return {recipes: recipes.map(r => {
-    if (!r || !string(r.title).trim() || !Array.isArray(r.lines) ||
-        r.lines.some(l => !l || !acceptedKinds.has(l.k) || typeof l.t !== 'string')) {
+  const amount = value => typeof value === 'number' && value > 0 && value < 10000 ? value : null;
+  const linesOf = lines => {
+    if (!Array.isArray(lines) || lines.some(l => !l || !acceptedKinds.has(l.k) || typeof l.t !== 'string')) {
       throw new Error('This export has an unsupported recipe format.');
     }
-    return {
+    return lines.map(({k,t}) => ({k,t}));
+  };
+  return {recipes: recipes.filter(r => !r?.deleted).map(r => {
+    if (!r || !string(r.title).trim()) throw new Error('This export has an unsupported recipe format.');
+    const variants = Array.isArray(r.variants) && r.variants.length > 1 ? r.variants.slice(0, 6).map(v => ({
+      name: string(v?.name).slice(0, 40) || 'Version', note: string(v?.note).slice(0, 200),
+      servings: amount(v?.servings), servingsLabel: string(v?.servingsLabel), lines: linesOf(v?.lines),
+    })) : null;
+    const book = {
       title: r.title, category: string(r.category).trim() || 'Unsorted',
       description: string(r.description), cookTime: string(r.cookTime),
-      servingsLabel: string(r.servingsLabel), mainIngredient: string(r.mainIngredient),
+      servings: amount(r.servings), servingsLabel: string(r.servingsLabel), mainIngredient: string(r.mainIngredient),
       favorite: r.favorite === true, tags: Array.isArray(r.tags) ? r.tags.filter(t => typeof t === 'string') : [],
-      lines: r.lines.map(({k,t}) => ({k,t})),
+      lines: variants ? variants[0].lines : linesOf(r.lines),
     };
+    if (variants) book.variants = variants;
+    return book;
   })};
 }
 
