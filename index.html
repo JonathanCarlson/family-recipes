@@ -14,16 +14,16 @@ FORM: Two-page book opens into a chapter rail and index; the phone folds it into
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <title>Family Recipes</title>
-  <link rel="stylesheet" href="book.css?v=servings">
-  <script src="core.js?v=servings"></script>
-  <script type="module" src="book.mjs?v=servings"></script>
+  <link rel="stylesheet" href="book.css?v=remember">
+  <script src="core.js?v=remember"></script>
+  <script type="module" src="book.mjs?v=remember"></script>
 </head>
 <body>
   <header class="mast">
     <span class="mark" aria-hidden="true">✳</span><span>Family Recipes</span>
     <div class="mast-actions">
       <button id="bookmark" type="button" class="quiet" hidden>Copy unlock link</button>
-      <button id="lock" type="button" class="quiet" hidden>Lock book</button>
+      <button id="lock" type="button" class="quiet" title="Locks the cookbook and forgets the unlock on this device" hidden>Lock book</button>
     </div>
     <p id="bookmark-status" role="status"></p>
   </header>

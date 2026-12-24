@@ -1,4 +1,4 @@
-import {openBook} from './seal.mjs?v=servings';
+import {openBook} from './seal.mjs?v=remember';
 
 const $ = id => document.getElementById(id);
 function element(tag, label, cls) {
@@ -18,6 +18,11 @@ const chapters = () => [...new Set(entries.map(r => r.category))].sort((a,b) => 
 let entries = [], matches = [], selected = '', recipeButton = null, unlocking = false, lockRevision = 0;
 let currentKey = '';
 const RC = globalThis.RecipeCore;
+// Stay unlocked on this device until someone presses "Lock book" (same trust as the saved unlock bookmark).
+const REMEMBER = 'family-recipes:unlock-key';
+const remember = key => { try { localStorage.setItem(REMEMBER, key); } catch {} };
+const forget = () => { try { localStorage.removeItem(REMEMBER); } catch {} };
+const remembered = () => { try { return localStorage.getItem(REMEMBER) || ''; } catch { return ''; } };
 // Answers to "how many does it make?" live only in memory, so no recipe text is ever stored on the device.
 let makesMemory = new Map();
 const fmt = n => RC.fmtNum(n);
@@ -318,10 +323,16 @@ async function unlock(access) {
     const {book,key} = await openBook(payload,access);
     if (revision !== lockRevision) return;
     currentKey = key;
+    remember(key);
     $('status').textContent = '';
     loadIndex(book.recipes);
   } catch (error) {
     if (revision !== lockRevision) return;
+    if (access.remembered) {
+      forget();
+      $('status').textContent = 'The cookbook was updated with a new key. Open it once more with your unlock link.';
+      return;
+    }
     $('status').textContent = access.key !== undefined
       ? 'This private bookmark could not unlock the book. Check that you copied the full private link.'
       : error.name === 'OperationError'
@@ -384,7 +395,7 @@ $('bookmark').addEventListener('click',async () => {
     if (revision === lockRevision) $('bookmark-status').textContent = 'Clipboard access was blocked. Allow it in your browser and try again.';
   }
 });
-$('lock').addEventListener('click',() => {lockBook(); $('phrase').focus();});
+$('lock').addEventListener('click',() => {forget(); lockBook(); $('phrase').focus();});
 $('search').addEventListener('input',renderIndex);
 $('chapter').addEventListener('change',() => {selected = $('chapter').value; renderIndex();});
 $('surprise').addEventListener('click',() => {
@@ -393,7 +404,6 @@ $('surprise').addEventListener('click',() => {
     openRecipe(matches[Math.floor(Math.random()*matches.length)]);
   }
 });
-window.addEventListener('pagehide',lockBook);
 function openBookmarkFragment() {
   if (!location.hash.startsWith('#key=')) return;
   const key = location.hash.slice(5);
@@ -401,4 +411,5 @@ function openBookmarkFragment() {
   void unlock({key});
 }
 window.addEventListener('hashchange',openBookmarkFragment);
-openBookmarkFragment();
+if (location.hash.startsWith('#key=')) openBookmarkFragment();
+else if (/^[A-Za-z0-9_-]{43}$/.test(remembered())) void unlock({key: remembered(), remembered: true});
