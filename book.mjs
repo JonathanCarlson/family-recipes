@@ -1,4 +1,4 @@
-import {openBook} from './seal.mjs?v=share';
+import {openBook} from './seal.mjs?v=share2';
 
 const $ = id => document.getElementById(id);
 function element(tag, label, cls) {
@@ -13,6 +13,8 @@ function button(label, fn, cls = 'quiet') {
   node.addEventListener('click', fn);
   return node;
 }
+// Capitals, spaces and punctuation don't matter in the family passphrase. Must match pack.mjs in the Windows publisher.
+const foldPhrase = s => String(s ?? '').normalize('NFKC').toLowerCase().replace(/[^a-z0-9]+/g, '');
 const fold = s => s.normalize('NFKD').replace(/\p{M}/gu, '').toLocaleLowerCase();
 const chapters = () => [...new Set(entries.map(r => r.category))].sort((a,b) => a.localeCompare(b));
 let entries = [], matches = [], selected = '', recipeButton = null, unlocking = false, lockRevision = 0;
@@ -355,7 +357,7 @@ async function unlock(access) {
 }
 $('unlock').addEventListener('submit',event => {
   event.preventDefault();
-  void unlock({phrase:$('phrase').value});
+  void unlock({phrase:foldPhrase($('phrase').value)});
 });
 const publicLink = new URL('./',location.href);
 async function useBookmark(value) {

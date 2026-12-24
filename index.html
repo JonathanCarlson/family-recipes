@@ -14,9 +14,9 @@ FORM: Two-page book opens into a chapter rail and index; the phone folds it into
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <title>Family Recipes</title>
-  <link rel="stylesheet" href="book.css?v=share">
-  <script src="core.js?v=share"></script>
-  <script type="module" src="book.mjs?v=share"></script>
+  <link rel="stylesheet" href="book.css?v=share2">
+  <script src="core.js?v=share2"></script>
+  <script type="module" src="book.mjs?v=share2"></script>
 </head>
 <body>
   <header class="mast">
@@ -44,7 +44,7 @@ FORM: Two-page book opens into a chapter rail and index; the phone folds it into
         </details>
         <form id="unlock" autocomplete="off">
           <label for="phrase">Cookbook passphrase</label>
-          <input id="phrase" type="password" required autocomplete="off" maxlength="1024" autocapitalize="off" spellcheck="false">
+          <input id="phrase" type="text" required autocomplete="off" maxlength="1024" autocapitalize="off" spellcheck="false">
           <button type="submit" class="primary">Unlock cookbook <span aria-hidden="true">↗</span></button>
         </form>
         <p id="status" role="status"></p>
